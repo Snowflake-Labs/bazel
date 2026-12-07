@@ -22,6 +22,7 @@ import org.jacoco.core.internal.analysis.StringPool;
 import org.jacoco.core.internal.analysis.filter.Filters;
 import org.jacoco.core.internal.analysis.filter.IFilter;
 import org.jacoco.core.internal.analysis.filter.IFilterContext;
+import org.jacoco.core.internal.analysis.filter.KotlinSMAP;
 import org.jacoco.core.internal.flow.ClassProbesVisitor;
 import org.jacoco.core.internal.flow.MethodProbesVisitor;
 import org.objectweb.asm.AnnotationVisitor;
@@ -37,12 +38,14 @@ public class ClassProbesMapper extends ClassProbesVisitor implements IFilterCont
   private StringPool stringPool;
 
   // IFilterContext state updating during visitations
+  private int classAccess;
   private String className;
   private String superClassName;
   private Set<String> classAnnotations = new HashSet<>();
   private Set<String> classAttributes = new HashSet<>();
   private String sourceFileName;
   private String sourceDebugExtension;
+  private KotlinSMAP kotlinSMAP;
 
   public Map<Integer, BranchExp> result() {
     return classLineToBranchExp;
@@ -57,6 +60,12 @@ public class ClassProbesMapper extends ClassProbesVisitor implements IFilterCont
 
   @Override
   public AnnotationVisitor visitAnnotation(final String desc, final boolean visible) {
+    if (sourceDebugExtension != null && Filters.KOTLIN_METADATA_DESC.equals(desc)) {
+      // visitSource is invoked before visitAnnotation, so the SMAP can be parsed here. This mirrors
+      // Jacoco's own ClassAnalyzer.
+      kotlinSMAP = new KotlinSMAP(sourceFileName, sourceDebugExtension);
+      sourceDebugExtension = null;
+    }
     classAnnotations.add(desc);
     return super.visitAnnotation(desc, visible);
   }
@@ -80,6 +89,7 @@ public class ClassProbesMapper extends ClassProbesVisitor implements IFilterCont
       String signature,
       String superName,
       String[] interfaces) {
+    classAccess = access;
     superClassName = stringPool.get(name);
   }
 
@@ -119,8 +129,13 @@ public class ClassProbesMapper extends ClassProbesVisitor implements IFilterCont
   }
 
   @Override
-  public String getSourceDebugExtension() {
-    return sourceDebugExtension;
+  public int getClassAccess() {
+    return classAccess;
+  }
+
+  @Override
+  public KotlinSMAP getKotlinSMAP() {
+    return kotlinSMAP;
   }
 
   @Override

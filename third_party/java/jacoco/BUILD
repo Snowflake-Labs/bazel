@@ -1,7 +1,7 @@
 # Description:
 #   JaCoCo is a free code coverage library for Java, created by the EclEmma team.
 #
-# https://search.maven.org/remotecontent?filepath=org/jacoco/jacoco/0.8.14/jacoco-0.8.14.zip
+# https://search.maven.org/remotecontent?filepath=org/jacoco/jacoco/0.8.16/jacoco-0.8.16.zip
 
 load("//tools/distributions:distribution_rules.bzl", "distrib_jar_filegroup", "distrib_java_import")
 load("//src:release_archive.bzl", "release_archive")
@@ -12,9 +12,9 @@ exports_files(["LICENSE"])
 
 package(default_visibility = ["//visibility:public"])
 
-LASTVERSION = "0.8.14"
+LASTVERSION = "0.8.16"
 
-VERSIONS = ["0.8.14"]
+VERSIONS = ["0.8.16"]
 
 filegroup(
     name = "srcs",
@@ -38,9 +38,9 @@ filegroup(
         ["*-sources.jar"],
         allow_empty = True,
     ) + ["LICENSE"] + [
-        "//third_party:asm/asm-9.9-sources.jar",
-        "//third_party:asm/asm-analysis-9.9-sources.jar",
-        "//third_party:asm/asm-commons-9.9-sources.jar",
+        "//third_party:asm/asm-9.11.1-sources.jar",
+        "//third_party:asm/asm-analysis-9.11.1-sources.jar",
+        "//third_party:asm/asm-commons-9.11.1-sources.jar",
     ],
 )
 
