@@ -1724,6 +1724,20 @@ EOF
   expect_log "HELLO_FROM_BINARY"
 }
 
+function test_propagate_tracing_env_vars() {
+  local traceparent=00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+  TRACEPARENT="$traceparent" \
+    TRACESTATE=vendor=value \
+    BAGGAGE=team=build,source=ci \
+    bazel build --build_event_text_file="$TEST_log" pkg:true \
+    || fail "bazel build failed"
+
+  # Check the unstructured command line and both structured command lines.
+  expect_log_n "--client_env=TRACEPARENT=$traceparent" 3
+  expect_log_n '--client_env=TRACESTATE=vendor=value' 3
+  expect_log_n '--client_env=BAGGAGE=team=build,source=ci' 3
+}
+
 function test_secrets_in_env() {
   THE_SECRET=secret1234 bazel test -k --build_event_text_file=$TEST_log pkg:true \
     || fail "bazel test failed"

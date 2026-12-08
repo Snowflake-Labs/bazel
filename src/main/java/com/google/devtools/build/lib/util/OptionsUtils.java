@@ -42,6 +42,7 @@ public final class OptionsUtils {
    * the flags that a user passes.</p>
    */
   private final static ImmutableSet<String> allowedEnvVars = ImmutableSet.of(
+      "BAGGAGE",
       "BAZEL_SRCDIR",
       "BAZEL_TEST",
       "HOME",
@@ -56,6 +57,8 @@ public final class OptionsUtils {
       "TEST_TMPDIR",
       "TEST_WORKSPACE",
       "TMPDIR",
+      "TRACEPARENT",
+      "TRACESTATE",
       "TZ",
       "USER",
       "WORKSPACE_DIR"
